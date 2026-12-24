@@ -256,6 +256,7 @@
       <p style="color:var(--mut);margin:12px 0 4px">QR كيتبدل بوحدو بعد <b class="num" id="qrCount">30</b> ثانية — التصويرة ما كتنفعش، خاصك تكون حاضر.</p>
       <p style="margin:0 0 18px">كيسالي في <b class="num" id="expiryDate">—</b></p>
       <p class="cash-note" style="margin:0">باش تزيد شهر آخر، مرحباً بيك توجه للصالة للبلاصة فين كيخلصو وخلّص تمّا كاش، وصاحب الصالة غادي يزيدو ليك مباشرة.</p>
+      <div class="qr-enroll" id="qrEnroll"></div>
     </div>
     <div>
       <div class="panel">
@@ -305,16 +306,37 @@
   <div class="page-head">
     <span class="chip red">نقطة الدخول — الباب</span>
     <h2 class="sec" style="margin-top:10px">سكاني <em>QR</em> ديال العضو</h2>
-    <p class="sub">اختار العضو واضغط «سكاني» باش تتحقق: أخضر واهتزاز قصير إلا دخل، أحمر واهتزاز طويل إلا سالا الاشتراك.</p>
+    <p class="sub">وجه الكاميرا لكود QR اللي في تلفون العضو: أخضر واهتزاز قصير إلا دخل، أحمر واهتزاز طويل إلا سالا الاشتراك ولا كان الكود قديم.</p>
   </div>
   <div class="grid g2" style="align-items:start">
     <div class="scanner">
-      <div>
-        <div class="frame"><div class="laser"></div></div>
-        <div class="field" style="text-align:start"><label>العضو اللي واقف في الباب</label><select id="doorMember"></select></div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
-          <button class="btn" onclick="scanDoor(false)"> سكاني QR</button>
-          <button class="btn ghost" onclick="scanDoor(true)">فحص: اشتراك سالا</button>
+      <div style="width:100%">
+        <div class="cam-wrap" id="camWrap">
+          <video id="camVideo" playsinline muted autoplay aria-label="كاميرا سكان QR"></video>
+          <div class="cam-off" id="camOff">
+            <div>
+              <div class="cam-ic" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#ff6b63" stroke-width="1.7"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg></div>
+              <b>الكاميرا واقفة</b>
+              <p>اضغط «شغل الكاميرا» وسمح للموقع يستعملها، من بعد وجهها لكود QR ديال العضو.</p>
+            </div>
+          </div>
+          <div class="cam-frame" aria-hidden="true"><div class="laser"></div></div>
+        </div>
+        <p id="camStatus" role="status" aria-live="polite">الكاميرا كتشعل بوحدها ملي كتدخل لصفحة الباب.</p>
+        <div class="cam-controls">
+          <button class="btn" id="camToggle" onclick="toggleCamera()">شغل الكاميرا</button>
+          <button class="btn ghost" id="camFlip" onclick="flipCamera()" hidden>بدل الكاميرا</button>
+          <button class="btn ghost" id="camTorch" onclick="toggleTorch()" hidden>الضوء</button>
+          <label class="btn ghost cam-file" for="qrFile">سكاني من تصويرة</label>
+          <input type="file" id="qrFile" accept="image/*" hidden onchange="scanQrImage(this)">
+        </div>
+        <div class="cam-manual">
+          <h3>إلا ما خدماتش الكاميرا</h3>
+          <p>فحص يدوي احتياطي: اختار العضو اللي واقف في الباب واضغط «فحص يدوي».</p>
+          <div class="row">
+            <select id="doorMember" aria-label="العضو اللي واقف في الباب"></select>
+            <button class="btn ghost" onclick="scanDoor()">فحص يدوي</button>
+          </div>
         </div>
       </div>
     </div>
@@ -348,6 +370,8 @@
 <div id="toast"><div id="toastTxt"></div></div>
 <div id="modal"><div class="sheet" id="sheet"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.77.0/dist/umd/supabase.min.js"></script>
+<script src="js/app.js" defer></script>
+<script src="js/app.js" defer></script>
 <script src="js/app.js" defer></script>
 </body>
 </html>

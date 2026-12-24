@@ -1,4 +1,3 @@
-try{var __introAge=Date.now()-(+localStorage.getItem("starfitness_intro_last_v1")||0);if(__introAge>=0&&__introAge<86400000)document.documentElement.classList.add("intro-seen")}catch(e){}
 
 /* qrcode-generator 1.4.4 (MIT) — inlined so the single exported file needs no asset files */
 /**
@@ -729,7 +728,6 @@ async function handleCodeParam(){
   const type=rawType==="recovery"?"recovery":(rawType==="email"||rawType==="magiclink"||rawType==="otp")?"email":"signup";
   q.delete("code");q.delete("email");q.delete("type");
   history.replaceState(null,"",location.pathname+(q.toString()?"?"+q.toString():""));
-  if(typeof endIntro==="function")endIntro();
   intendedView="auto";
   openAuth("login");
   showCodeStep(type,validEmail(email)?email:"",
@@ -781,42 +779,6 @@ async function initAuth(){
   refreshQrForAccount();
 }
 
-/* ================= intro ================= */
-const SLIDES=[
- {img:"assets/images/photo-06.jpg",kick:"STAR FITNESS ★",h:"أكبر صالة<br>في <em>المنطقة</em>",p:"الماكينات كاملين والجو كيشهيك تترينا."},
- {img:"assets/images/photo-07.jpg",kick:"BOXING",h:"بلاصة خاصة<br>ب<em>البوكس</em>",p:"حصص للمبتدئين والمتقدمين، وحجز بلاصتك من تلفونك."},
- {img:"assets/images/photo-08.jpg",kick:"IRON",h:"القوة كتتبنى<br><em>نهار بنهار</em>",p:"برنامجك، أوزانك، وتقدمك — مسجلين وكيبانو ليك."},
- {img:"assets/images/photo-09.jpg",kick:"COMFORT",h:"دوش وخزانة<br>باش ترجع <em>نقي</em>",p:"تترينا، تدوش، وترجع لدارك مرتاح. وبلا كارط: الدخول بكود QR في تلفونك."}
-];
-/* Intro (the 4 photos) shows once per 24 hours on this device: the
-   head script already hid it before first paint when it was shown
-   less than 24h ago; here we skip building/preloading it entirely. */
-const introSeen=document.documentElement.classList.contains("intro-seen");
-let slideI=0,slideT=null;
-if(!introSeen)SLIDES.forEach(s=>{const im=new Image();im.src=s.img});
-if(!introSeen)$("introSlides").innerHTML=SLIDES.map((s,i)=>`<div class="slide${i===0?" on":""}"><img src="${s.img}" alt="" loading="eager" decoding="async"><div class="cap"><div class="kick">${s.kick}</div><h2>${s.h}</h2><p>${s.p}</p></div></div>`).join("");
-if(!introSeen)$("introBars").innerHTML=SLIDES.map(()=>"<i><b></b></i>").join("");
-function showSlide(i){
-  slideI=i;
-  document.querySelectorAll(".slide").forEach((el,j)=>el.classList.toggle("on",j===i));
-  document.querySelectorAll("#introBars i").forEach((el,j)=>{el.className="";void el.offsetWidth;el.className=j<i?"done":j===i?"run":""});
-  clearTimeout(slideT);
-  if(typeof introPaused!=="undefined"&&introPaused)return;
-  if(i<SLIDES.length-1)slideT=setTimeout(()=>showSlide(i+1),3600);
-  else slideT=setTimeout(()=>dismissIntro(),3600);
-}
-let introPaused=false;
-function setIntroPause(p){introPaused=p;$("intro").classList.toggle("paused",p);const b=$("introPause");b.textContent=p?"تشغيل المقدمة":"إيقاف مؤقت";b.setAttribute("aria-pressed",p?"true":"false");b.setAttribute("aria-label",p?"تشغيل المقدمة":"إيقاف المقدمة مؤقتاً");clearTimeout(slideT);if(!p)showSlide(slideI)}
-$("introPause").addEventListener("click",e=>{e.stopPropagation();setIntroPause(!introPaused)});
-function endIntro(){clearTimeout(slideT);window.scrollTo(0,0);const el=$("intro");if(!el)return;el.classList.add("gone");setTimeout(()=>el.remove(),450);vibrate(20)}
-function dismissIntro(){endIntro();go("home")}
-$("intro").addEventListener("click",e=>{
-  if(e.target.closest(".intro-actions")||e.target.closest(".intro-secondary")||e.target.closest("#introPause"))return;
-  if(slideI<SLIDES.length-1)showSlide(slideI+1);else dismissIntro();
-});
-if(introSeen){const el=$("intro");if(el)el.remove()}
-else{try{localStorage.setItem("starfitness_intro_last_v1",String(Date.now()))}catch(e){}showSlide(0)}
-
 /* ================= navigation ================= */
 const VIEWS=[["home","الرئيسية","★"],["member","فضاء العضو","★"],["door","الباب","★"],["owner","صاحب الصالة","★"]];
 /* One site, one login: what opens is decided by the signed-in account
@@ -833,7 +795,6 @@ function renderNav(){
   if(cur)document.querySelectorAll("[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===cur.id.replace("view-","")));
 }
 function enterSite(){
-  endIntro();
   if(!currentUser){intendedView="auto";openAuth("login");return} /* email + password: straight in, no code */
   go(isOwnerAccount()?"owner":"member");
 }
@@ -883,11 +844,11 @@ function bookFromHome(id){
 /* ================= home ================= */
 $("mq").innerHTML=["STAR FITNESS ★","IRON","BOXING","NO CARD — JUST QR","DISCIPLINE","حديد · بوكس · انضباط"].map(t=>`<span>${t}</span>`).join("");
 const SPACES=[
- {img:"assets/images/photo-10.jpg",tag:"الماكينات",h:"صفوف الماكينات",p:"ماكينات لكل عضلة، بلا ما تسنى دورك في وقت الذروة"},
- {img:"assets/images/photo-11.jpg",tag:"الأوزان الحرة",h:"الحديد والأوزان",p:"دمبلز وبارات مرتبين، وبلاصة واسعة للتمرين الحر"},
- {img:"assets/images/photo-12.webp",tag:"Boxing",h:"قاعة البوكس",p:"أكياس، قفازات، ومدرب كيتبعك في كل حصة"},
- {img:"assets/images/photo-13.jpg",tag:"الراحة",h:"الدوش والخزانة",p:"دوش سخون وخزانات، باش ترجع نقي بعد كل حصة"}];
-$("spaces").innerHTML=SPACES.map(s=>`<article class="space" style="background-image:url('${s.img}')"><img src="${s.img}" alt="${s.h}" loading="eager" decoding="async" onerror="this.onerror=null;this.src=\'assets/images/photo-14.jpg\'"><div class="cap"><span class="chip red">${s.tag}</span><h3>${s.h}</h3><p>${s.p}</p></div></article>`).join("");
+ {img:"assets/images/photo-06.jpg",tag:"الماكينات",h:"صفوف الماكينات",p:"ماكينات لكل عضلة، بلا ما تسنى دورك في وقت الذروة"},
+ {img:"assets/images/photo-07.jpg",tag:"الأوزان الحرة",h:"الحديد والأوزان",p:"دمبلز وبارات مرتبين، وبلاصة واسعة للتمرين الحر"},
+ {img:"assets/images/photo-08.webp",tag:"Boxing",h:"قاعة البوكس",p:"أكياس، قفازات، ومدرب كيتبعك في كل حصة"},
+ {img:"assets/images/photo-09.jpg",tag:"الراحة",h:"الدوش والخزانة",p:"دوش سخون وخزانات، باش ترجع نقي بعد كل حصة"}];
+$("spaces").innerHTML=SPACES.map(s=>`<article class="space" style="background-image:url('${s.img}')"><img src="${s.img}" alt="${s.h}" loading="eager" decoding="async" onerror="this.onerror=null;this.src=\'assets/images/photo-10.jpg\'"><div class="cap"><span class="chip red">${s.tag}</span><h3>${s.h}</h3><p>${s.p}</p></div></article>`).join("");
 document.querySelectorAll(".space").forEach(card=>{
   card.addEventListener("pointermove",e=>{if(reduced)return;const r=card.getBoundingClientRect();
     card.style.transform=`perspective(900px) rotateY(${((e.clientX-r.left)/r.width-.5)*-7}deg) rotateX(${((e.clientY-r.top)/r.height-.5)*7}deg)`});
@@ -909,13 +870,13 @@ function renderHome(){
   document.querySelectorAll("[data-count]").forEach(el=>countUp(el,+el.dataset.count,""));
   const monthly=(S.prices.find(p=>p.hot)||S.prices[0]||{amount:250}).amount;
   $("priceCards").innerHTML=S.prices.map((p,i)=>{
-    const is3=p.per.includes("3"),saving=is3?monthly*3-p.amount:0,img=["assets/images/photo-15.jpg","assets/images/photo-16.jpg","assets/images/photo-17.jpg"][i%3];
+    const is3=p.per.includes("3"),saving=is3?monthly*3-p.amount:0,img=["assets/images/photo-11.jpg","assets/images/photo-12.jpg","assets/images/photo-13.jpg"][i%3];
     return `<div class="price reveal in ${p.hot?"hot":""}">${p.hot?'<span class="badge-hot">الأكثر اختياراً ★</span>':""}
     <h3 style="margin:0 0 10px">${esc(p.name)}</h3>
     <div class="amt-row"><span class="amt num">${p.amount}</span><b>درهم</b><span style="color:var(--mut)">${esc(p.per.replace("/ شهر","في الشهر").replace("/ 3 شهور","ديال 3 شهور"))}</span></div>
     ${is3?`<p class="cash-note" style="margin:10px 0 0">يعني ${Math.round(p.amount/3)} درهم في الشهر. بلا هاد العرض: ${monthly} درهم × 3 شهور = ${monthly*3} درهم، فكتوفّر ${saving} درهم.</p>`:""}
     <ul>${p.feats.map(f=>`<li>${esc(f.startsWith("توفير")?("توفير "+saving+" درهم على 3 شهور ديال عرض "+monthly+" درهم"):f)}</li>`).join("")}</ul>
-    <img class="plan-img" src="${img}" alt="${esc(p.name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/images/photo-18.jpg'"></div>`}).join("");
+    <img class="plan-img" src="${img}" alt="${esc(p.name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/images/photo-14.jpg'"></div>`}).join("");
   $("homeClasses").innerHTML=S.classes.map(c=>{
     const left=Math.max(0,c.cap-c.booked.length),mine=hasAccess()&&c.booked.includes(me().name);
     return `<div class="row-item"><div class="avatar"><span class="glove" aria-hidden="true">B</span></div>

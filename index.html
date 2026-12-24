@@ -12,6 +12,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Bebas+Neue&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css">
+<script src="js/app.js" defer></script>
+<link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
 
@@ -240,7 +242,7 @@
     <div class="qr-card">
       <div class="ring-wrap">
         <svg width="118" height="118"><circle cx="59" cy="59" r="52" fill="none" stroke="#26262b" stroke-width="9"/><circle id="daysRing" cx="59" cy="59" r="52" fill="none" stroke="#e10600" stroke-width="9" stroke-linecap="round" stroke-dasharray="327" stroke-dashoffset="60"/></svg>
-        <div class="mid"><div><b class="num" id="daysLeft">—</b><br><span>نهار باقي</span></div></div>
+        <div class="mid"><div><b class="num" id="daysLeft">—</b><br><span id="daysLabel">نهار باقي</span></div></div>
       </div>
       <div class="qr-clock">
         <div class="qr-clock-top">
@@ -254,7 +256,7 @@
       <canvas id="qrCanvas" width="460" height="460" aria-label="QR الدخول"></canvas>
       <div><span class="chip green" id="subStatus">الاشتراك خدام</span></div>
       <p style="color:var(--mut);margin:12px 0 4px">QR كيتبدل بوحدو بعد <b class="num" id="qrCount">30</b> ثانية — التصويرة ما كتنفعش، خاصك تكون حاضر.</p>
-      <p style="margin:0 0 18px">كيسالي في <b class="num" id="expiryDate">—</b></p>
+      <p style="margin:0 0 18px" id="expiryLine">كيسالي في <b class="num" id="expiryDate">—</b></p>
       <p class="cash-note" style="margin:0">باش تزيد شهر آخر، مرحباً بيك توجه للصالة للبلاصة فين كيخلصو وخلّص تمّا كاش، وصاحب الصالة غادي يزيدو ليك مباشرة.</p>
       <div class="qr-enroll" id="qrEnroll"></div>
     </div>

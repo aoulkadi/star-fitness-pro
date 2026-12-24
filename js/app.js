@@ -1,3 +1,4 @@
+try{var __introAge=Date.now()-(+localStorage.getItem("starfitness_intro_last_v1")||0);if(__introAge>=0&&__introAge<86400000)document.documentElement.classList.add("intro-seen")}catch(e){}
 
 /* qrcode-generator 1.4.4 (MIT) — inlined so the single exported file needs no asset files */
 /**
@@ -137,13 +138,19 @@ const me=()=>S.members[S.me]||S.members[0];
    The old single list / Bench-only log of the demo member is carried over. */
 (function ensureMemberPrograms(){
   let changed=false;
+  const seenIds=new Set(),seenSecrets=new Set();
   S.members.forEach((m,i)=>{
     /* Privacy: members are never photographed. Strip any photo field an
        older saved copy may carry; members are shown by initials only. */
     ["photo","photoUrl","image","avatar","picture","img"].forEach(k=>{
       if(k in m){delete m[k];changed=true}
     });
-    if(!m.qrSecret){m.qrSecret=genQrSecret();changed=true}
+    /* Every member must own a distinct id AND a distinct QR secret:
+       a duplicate would make one person's QR open another's record. */
+    if(!m.id||seenIds.has(m.id)){m.id=genMemberId();changed=true}
+    seenIds.add(m.id);
+    if(!m.qrSecret||seenSecrets.has(m.qrSecret)){m.qrSecret=genQrSecret();changed=true}
+    seenSecrets.add(m.qrSecret);
     if(!m.program||typeof m.program!=="object"){m.program=WEEK_TEMPLATES[TEMPLATE_KEYS[i%TEMPLATE_KEYS.length]]();changed=true}
     DAYS.forEach(d=>{if(!Array.isArray(m.program[d.id])){m.program[d.id]=[];changed=true}});
     if(!Array.isArray(m.weights)){m.weights=seedWeights(now(),45+(i%6)*7.5);changed=true}
@@ -406,6 +413,7 @@ function proceedAfterAuth(welcome){
   const owner=isOwnerAccount();
   mode=owner?"owner":"member";
   updateAuthUI();
+  refreshQrForAccount();
   let dest=intendedView;
   if(pendingBooking)dest="member";
   else if(!dest||dest==="auto")dest=owner?"owner":"member";
@@ -675,7 +683,7 @@ async function saveRecoveryPassword(){
 async function logout(){
   closeAccountMenu();
   if(sb)await sb.auth.signOut();
-  currentUser=null;demoMode=false;restoreRealData();intendedView="auto";updateAuthUI();closeModal();
+  currentUser=null;demoMode=false;restoreRealData();intendedView="auto";updateAuthUI();refreshQrForAccount();closeModal();
   go("home");vibrate(25);
   toast("تسجلتي الخروج. مرحباً بيك في أي وقت ★");
 }
@@ -752,6 +760,7 @@ async function initAuth(){
     const was=currentUser;
     currentUser=session?session.user:null;
     updateAuthUI();
+    if((was&&was.id)!==(currentUser&&currentUser.id))refreshQrForAccount();
     if(currentUser&&!was&&!suppressAuthProceed&&$("auth").classList.contains("on")&&event!=="INITIAL_SESSION"){
       /* confirmation / recovery link landed with a live session */
       proceedAfterAuth("تأكد الإيميل ديالك ✓ مرحباً بيك في Star Fitness ★");
@@ -769,6 +778,7 @@ async function initAuth(){
   const {data}=await sb.auth.getSession();
   currentUser=data.session?data.session.user:null;
   updateAuthUI();
+  refreshQrForAccount();
 }
 
 /* ================= intro ================= */
@@ -778,10 +788,14 @@ const SLIDES=[
  {img:"assets/images/photo-08.jpg",kick:"IRON",h:"القوة كتتبنى<br><em>نهار بنهار</em>",p:"برنامجك، أوزانك، وتقدمك — مسجلين وكيبانو ليك."},
  {img:"assets/images/photo-09.jpg",kick:"COMFORT",h:"دوش وخزانة<br>باش ترجع <em>نقي</em>",p:"تترينا، تدوش، وترجع لدارك مرتاح. وبلا كارط: الدخول بكود QR في تلفونك."}
 ];
+/* Intro (the 4 photos) shows once per 24 hours on this device: the
+   head script already hid it before first paint when it was shown
+   less than 24h ago; here we skip building/preloading it entirely. */
+const introSeen=document.documentElement.classList.contains("intro-seen");
 let slideI=0,slideT=null;
-SLIDES.forEach(s=>{const im=new Image();im.src=s.img});
-$("introSlides").innerHTML=SLIDES.map((s,i)=>`<div class="slide${i===0?" on":""}"><img src="${s.img}" alt="" loading="eager" decoding="async"><div class="cap"><div class="kick">${s.kick}</div><h2>${s.h}</h2><p>${s.p}</p></div></div>`).join("");
-$("introBars").innerHTML=SLIDES.map(()=>"<i><b></b></i>").join("");
+if(!introSeen)SLIDES.forEach(s=>{const im=new Image();im.src=s.img});
+if(!introSeen)$("introSlides").innerHTML=SLIDES.map((s,i)=>`<div class="slide${i===0?" on":""}"><img src="${s.img}" alt="" loading="eager" decoding="async"><div class="cap"><div class="kick">${s.kick}</div><h2>${s.h}</h2><p>${s.p}</p></div></div>`).join("");
+if(!introSeen)$("introBars").innerHTML=SLIDES.map(()=>"<i><b></b></i>").join("");
 function showSlide(i){
   slideI=i;
   document.querySelectorAll(".slide").forEach((el,j)=>el.classList.toggle("on",j===i));
@@ -800,7 +814,8 @@ $("intro").addEventListener("click",e=>{
   if(e.target.closest(".intro-actions")||e.target.closest(".intro-secondary")||e.target.closest("#introPause"))return;
   if(slideI<SLIDES.length-1)showSlide(slideI+1);else dismissIntro();
 });
-showSlide(0);
+if(introSeen){const el=$("intro");if(el)el.remove()}
+else{try{localStorage.setItem("starfitness_intro_last_v1",String(Date.now()))}catch(e){}showSlide(0)}
 
 /* ================= navigation ================= */
 const VIEWS=[["home","الرئيسية","★"],["member","فضاء العضو","★"],["door","الباب","★"],["owner","صاحب الصالة","★"]];
@@ -964,6 +979,18 @@ async function qrSig(body,secret){
     return [...new Uint8Array(mac)].map(b=>b.toString(16).padStart(2,"0")).join("").slice(0,32);
   }catch(e){return null}
 }
+function genMemberId(){
+  let id;
+  do{id=Math.random().toString(36).slice(2,9)}
+  while(typeof S!=="undefined"&&S&&Array.isArray(S.members)&&S.members.some(m=>m.id===id));
+  return id;
+}
+function genUniqueQrSecret(){
+  let secret;
+  do{secret=genQrSecret()}
+  while(typeof S!=="undefined"&&S&&Array.isArray(S.members)&&S.members.some(m=>m.qrSecret===secret));
+  return secret;
+}
 const b64uEncode=str=>{
   const bytes=new TextEncoder().encode(str);let bin="";
   bytes.forEach(b=>bin+=String.fromCharCode(b));
@@ -974,33 +1001,45 @@ const b64uDecode=body=>{
   const bytes=Uint8Array.from(bin,ch=>ch.charCodeAt(0));
   return new TextDecoder().decode(bytes);
 };
-/* Which member this phone's QR speaks for. After enrolment it is the
-   identity the owner issued (id + secret), so the code verifies at
-   the door even though the member list lives on another phone.
-   Before enrolment it falls back to this device's own member record,
-   which still scans on this same device. */
+/* Which member this phone's QR speaks for. The enrolment identity
+   (member id + secret, issued by the owner) is bound to the account
+   that entered the enrolment code: the QR is drawn ONLY while that
+   same account is signed in. Another account on the same phone, or
+   nobody signed in, never sees the previous person's QR — and before
+   enrolment there is no fallback identity at all, so two members can
+   never be shown the same (wrong) code. A legacy enrolment stored
+   before account binding existed must be re-entered once while
+   signed in, so ownership is proven rather than assumed. */
 const QR_IDENTITY_KEY="starfitness_qr_identity_v1";
-function qrIdentity(){
+function storedQrIdentity(){
   try{
     const idn=JSON.parse(localStorage.getItem(QR_IDENTITY_KEY));
     if(idn&&idn.i&&idn.s&&idn.n)return idn;
   }catch(e){}
-  const m=me();
-  return{i:m.id,n:authName()||m.name,s:m.qrSecret||"",enrolled:false};
+  return null;
+}
+function qrIdentity(){
+  const idn=storedQrIdentity();
+  if(!idn)return{enrolled:false};
+  if(currentUser&&idn.a&&idn.a===currentUser.id)return Object.assign({},idn,{enrolled:true});
+  return{enrolled:false,locked:!!idn.a,legacy:!idn.a};
 }
 const isEnrolled=()=>!!qrIdentity().enrolled;
 function enrollCodeFor(m){
   return "SF-ENROLL."+b64uEncode(JSON.stringify({i:m.id,n:m.name,s:m.qrSecret}));
 }
 function enrollQr(){
+  if(!currentUser){toast("سجل الدخول بحسابك أولاً، من بعد دخل كود الربط");vibrate([70,50,70]);return}
   const input=$("enrollInput"),code=(input?input.value:"").trim();
   const m=code.match(/^SF-ENROLL\.([A-Za-z0-9_-]+)$/);
   let idn=null;
   if(m){try{idn=JSON.parse(b64uDecode(m[1]))}catch(e){}}
-  if(!idn||!idn.i||!idn.s||!idn.n){
+  if(!idn||typeof idn.i!=="string"||!idn.i||idn.i.length>32
+     ||typeof idn.n!=="string"||!idn.n||idn.n.length>80
+     ||typeof idn.s!=="string"||!/^[0-9a-f]{24,64}$/i.test(idn.s)){
     toast("هاد كود الربط ما صحيحش — تأكد منو وعاود");vibrate([70,50,70]);return;
   }
-  try{localStorage.setItem(QR_IDENTITY_KEY,JSON.stringify({i:idn.i,n:idn.n,s:idn.s,enrolled:true}))}catch(e){}
+  try{localStorage.setItem(QR_IDENTITY_KEY,JSON.stringify({i:idn.i,n:idn.n,s:idn.s,a:currentUser.id,enrolled:true}))}catch(e){}
   curWindow=-1;renderMember();vibrate([40,50,90]);
   toast("تربط هاد التلفون بعضوية "+idn.n+" — QR ديالك ولى يتسكاني في الباب ✓");
 }
@@ -1009,23 +1048,39 @@ function unlinkQr(){
   curWindow=-1;renderMember();vibrate(25);
   toast("تحيد ربط هاد التلفون بالعضوية");
 }
+/* Account changed (login, logout, session restore): the QR on screen
+   must follow the account immediately, never lag behind it. */
+function refreshQrForAccount(){
+  curWindow=-1;
+  if(document.querySelector("#view-member.on"))renderMember();
+  else drawQR();
+}
 function renderQrEnroll(){
   const box=$("qrEnroll");if(!box)return;
   const idn=qrIdentity();
-  box.innerHTML=idn.enrolled
-    ?`<p><span class="chip green">هاد التلفون مربوط بعضوية ${esc(idn.n)} ✓</span></p>
-      <p>كود QR اللي فوق هو ديالك نتا، وكيتبدل كل 30 ثانية. ما تشاركش كود الربط ديالك مع حتى واحد.</p>
-      <button type="button" class="mini-btn danger" onclick="unlinkQr()">حيد الربط من هاد التلفون</button>`
-    :`<p><b style="color:#fff">ربط هاد التلفون بعضويتك</b><br>
-      صاحب الصالة غادي يعطيك «كود الربط» مرة وحدة. دخلو هنا باش QR ديالك يتعرف عليه في باب الصالة:</p>
-      <div class="row">
+  const form=`<div class="row">
         <input id="enrollInput" placeholder="SF-ENROLL.…" autocomplete="off" aria-label="كود الربط">
         <button type="button" class="btn sm" onclick="enrollQr()">ربط التلفون</button>
       </div>`;
+  if(idn.enrolled){
+    box.innerHTML=`<p><span class="chip green">هاد التلفون مربوط بعضوية ${esc(idn.n)} ✓</span></p>
+      <p>كود QR اللي فوق هو ديالك نتا بوحدك، مربوط بحسابك <bdi dir="ltr">${esc(currentUser?currentUser.email:"")}</bdi> وكيتبدل كل 30 ثانية. إلا دخل شي واحد آخر بحسابو من نفس التلفون، ما غاديش يبان ليه QR ديالك. ما تشاركش كود الربط ديالك مع حتى واحد.</p>
+      <button type="button" class="mini-btn danger" onclick="unlinkQr()">حيد الربط من هاد التلفون</button>`;
+  }else if(idn.locked){
+    box.innerHTML=`<p><b style="color:#fff">هاد التلفون مربوط بعضوية حساب آخر</b><br>
+      QR ديال داك الحساب ما كيبانش ليك. إلا عندك عضوية ديالك، دخل كود الربط اللي عطاك صاحب الصالة وغادي يتربط هاد التلفون بحسابك نتا:</p>`+form;
+  }else if(idn.legacy){
+    box.innerHTML=`<p><b style="color:#fff">عاود أكد ربط عضويتك مرة وحدة</b><br>
+      الربط القديم ما كانش مربوط بالحساب. عاود دخل كود الربط ديالك ونتا داخل بحسابك، باش QR يبقى ديالك نتا بوحدك وما يبان حتى لواحد آخر:</p>`+form;
+  }else{
+    box.innerHTML=`<p><b style="color:#fff">ربط هاد التلفون بعضويتك</b><br>
+      صاحب الصالة غادي يعطيك «كود الربط» مرة وحدة. دخلو هنا باش يبان QR ديالك نتا ويتعرف عليه في باب الصالة. قبل الربط ما كيبان حتى QR، باش حتى واحد ما ياخد QR ديال غيرو:</p>`+form;
+  }
 }
 async function memberQrText(w){
   const idn=qrIdentity();
-  const p={i:idn.i,n:idn.n,w:w};
+  if(!idn.enrolled)return null; /* no enrolment for this account = no QR */
+  const p={i:idn.i,n:String(idn.n).slice(0,48),w:w};
   const body=b64uEncode(JSON.stringify(p));
   const sig=await qrSig(body,idn.s);
   return sig?"SF1."+body+"."+sig:null;
@@ -1052,13 +1107,27 @@ async function drawQR(){
   const c=$("qrCanvas");if(!c)return;const x=c.getContext("2d");
   const seq=++drawQrSeq,w=qrWindow();
   curWindow=w;
+  const idn=qrIdentity();
   const text=typeof qrcode==="function"?await memberQrText(w):null;
   if(seq!==drawQrSeq)return; /* a newer draw superseded this one */
+  const nowIdn=qrIdentity();
+  if(nowIdn.enrolled!==idn.enrolled||nowIdn.i!==idn.i){drawQR();return} /* account changed mid-draw */
   x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);
   if(!text){
-    x.fillStyle="#0a0a0a";x.font="900 27px Cairo";x.textAlign="center";x.textBaseline="middle";
-    x.fillText("QR ما تحملش — عاود حل الصفحة",c.width/2,c.height/2);return;
+    c.setAttribute("aria-label",idn.enrolled?"QR ما تحملش":"QR ما مربوطش بعد — دخل كود الربط");
+    x.strokeStyle="#d8d8de";x.lineWidth=4;x.setLineDash([16,12]);
+    x.strokeRect(46,46,c.width-92,c.height-92);x.setLineDash([]);
+    x.textAlign="center";x.textBaseline="middle";
+    const lines=idn.enrolled?["QR ما تحملش","عاود حل الصفحة"]
+      :["QR ما مربوطش بعد","دخل كود الربط ديالك لتحت","باش يبان QR ديالك نتا"];
+    lines.forEach((line,i)=>{
+      x.fillStyle=i===0?"#0a0a0a":"#55555e";
+      x.font=(i===0?"900 40px":"700 29px")+" Cairo";
+      x.fillText(line,c.width/2,c.height/2+(i-(lines.length-1)/2)*58);
+    });
+    return;
   }
+  c.setAttribute("aria-label","QR الدخول ديال "+idn.n);
   const qr=qrcode(0,"M");
   qr.addData(text);
   qr.make();
@@ -1141,20 +1210,34 @@ function renderMyProgram(){
     :`<div class="rest-box"><b>نهار راحة </b>العضلة كتكبر في الراحة. إلا بغيتي تترينا، زيد تمرين من تحت.</div>`}`;
 }
 function renderMember(){
-  const m=me(),d=daysLeft(m);
-  $("memberName").textContent=(authName()||m.name).split(" ")[0];
+  const m=me();
+  /* The QR card speaks for the enrolled membership of THIS account.
+     Its days/expiry come from that member's own record when it is on
+     this device; otherwise the door is the authority and the card
+     says so, instead of showing another member's subscription. */
+  const idn=qrIdentity();
+  const rec=idn.enrolled?S.members.find(x=>x.id===idn.i):null;
+  const d=rec?daysLeft(rec):0;
+  $("memberName").textContent=(idn.enrolled?idn.n:(authName()||"العضو")).split(" ")[0];
   $("memberAccount").innerHTML=currentUser
     ?`<span class="chip green">الحساب: <bdi dir="ltr">${esc(currentUser.email)}</bdi> · الإيميل مؤكد ✓</span>
       <button type="button" class="change-pass-btn" onclick="openChangePassword()">بدل كلمة السر</button>`
     :"";
-  $("daysLeft").textContent=Math.max(0,d);
-  $("expiryDate").textContent=fmtD(m.expiry);
+  $("daysLeft").textContent=rec?Math.max(0,d):"—";
+  const daysLabel=$("daysLabel");
+  if(daysLabel)daysLabel.textContent=rec?"نهار باقي":idn.enrolled?"QR مربوط ✓":"ما مربوطش";
+  $("expiryLine").innerHTML=rec
+    ?`كيسالي في <b class="num">${fmtD(rec.expiry)}</b>`
+    :idn.enrolled?"الاشتراك كيتأكد في باب الصالة ملي يتسكاني QR ديالك."
+    :"ملي تربط تلفونك بعضويتك، غادي يبان هنا QR ديالك نتا بوحدك.";
   const st=$("subStatus");
-  if(m.frozen){st.textContent="الاشتراك مجمد ";st.className="chip amber"}
-  else if(d>0){st.textContent="الاشتراك خدام ✓";st.className="chip green"}
-  else{st.textContent="سالي الاشتراك — مرحباً بيك تجدد في الصالة";st.className="chip red"}
-  $("daysRing").style.strokeDashoffset=327*(1-Math.min(1,Math.max(0,d)/30));
-  $("daysRing").style.stroke=d<=5?"#ffb300":"#e10600";
+  if(rec&&rec.frozen){st.textContent="الاشتراك مجمد ";st.className="chip amber"}
+  else if(rec&&d>0){st.textContent="الاشتراك خدام ✓";st.className="chip green"}
+  else if(rec){st.textContent="سالي الاشتراك — مرحباً بيك تجدد في الصالة";st.className="chip red"}
+  else if(idn.enrolled){st.textContent="QR ديال "+idn.n+" — مربوط بهاد الحساب ✓";st.className="chip green"}
+  else{st.textContent="خاصك تربط تلفونك بعضويتك باش يبان QR ديالك";st.className="chip amber"}
+  $("daysRing").style.strokeDashoffset=rec?327*(1-Math.min(1,Math.max(0,d)/30)):327;
+  $("daysRing").style.stroke=!rec?"#3a3a40":d<=5?"#ffb300":"#e10600";
   drawQR();
   renderQrEnroll();
   renderMyProgram();
@@ -1327,7 +1410,13 @@ async function handleScannedText(text){
      proves which member id is standing at the door right now, never
      whether their subscription is valid. Unknown id = refused, even
      with a perfectly signed, current code. */
-  const local=S.members.find(x=>x.id===p.i);
+  const matches=S.members.filter(x=>x.id===p.i);
+  const local=matches.length===1?matches[0]:null;
+  if(matches.length>1){
+    showDoorError("الكود ما صحيحش ✕","هاد QR كيقابل كثر من عضو واحد في اللائحة، فما تسجل حتى دخول. خاص صاحب الصالة يصلح اللائحة ويعاود يعطي كود الربط للعضو الصحيح.");
+    setCamStatus("ما تقبلش هاد الكود — الهوية ما واضحةش.","err");
+    return;
+  }
   if(!local){
     showDoorError("العضو ما كاينش في اللائحة","هاد QR ديال "+p.n+"، ولكن ما لقيناهش في لائحة الأعضاء ديال هاد الجهاز. خاص صاحب الصالة يزيد العضو في اللائحة ديال هاد الجهاز أولاً، من بعد غادي يتسكاني عادي.");
     setCamStatus("هاد العضو ما كاينش في لائحة هاد الجهاز — ما تسجل حتى دخول.","err");
@@ -1782,8 +1871,8 @@ function memberForm(id){if(!ownerOnly())return;
   $("mForm").addEventListener("submit",e=>{e.preventDefault();if(!ownerOnly())return;
     if(m){m.name=$("fName").value.trim();m.phone=$("fPhone").value.trim();m.plan=$("fPlan").value;save();closeModal();renderOwner();toast("تعدل العضو ✓")}
     else{
-      const nm={id:Math.random().toString(36).slice(2,9),name:$("fName").value.trim(),phone:$("fPhone").value.trim(),
-        plan:$("fPlan").value,expiry:now()+ (+$("fDays").value)*DAY,frozen:false,joined:now(),qrSecret:genQrSecret(),
+      const nm={id:genMemberId(),name:$("fName").value.trim(),phone:$("fPhone").value.trim(),
+        plan:$("fPlan").value,expiry:now()+ (+$("fDays").value)*DAY,frozen:false,joined:now(),qrSecret:genUniqueQrSecret(),
         program:WEEK_TEMPLATES[TEMPLATE_KEYS[0]](),weights:[]};
       S.members.unshift(nm);
       const price=S.prices.find(p=>p.name===nm.plan);

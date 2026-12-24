@@ -721,5 +721,3 @@ footer .foot-links button:hover{color:#ff8a83}
 .qr-enroll .row{display:flex;gap:8px;flex-wrap:wrap}
 .qr-enroll input{flex:1;min-width:180px;width:auto;direction:ltr;text-align:left;font-size:13px}
 .enroll-code{width:100%;direction:ltr;text-align:left;font-size:13px;word-break:break-all}
-
-.intro-seen #intro{display:none!important}

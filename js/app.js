@@ -98,12 +98,12 @@ function seedWeights(t,base){
 /* ================= demo data ================= */
 function seed(){
   const t=now();
-  const M=(name,phone,days,plan,frozen)=>({id:Math.random().toString(36).slice(2,9),name,phone,expiry:t+days*DAY,plan:plan||"شهر — حديد + بوكس",frozen:!!frozen,joined:t-(40+Math.floor(Math.random()*160))*DAY,qrSecret:genQrSecret()});
+  const M=(name,phone,days,plan,frozen)=>({id:Math.random().toString(36).slice(2,9),name,phone,expiry:t+days*DAY,plan:plan||"شهر — حديد + ملاكمة",frozen:!!frozen,joined:t-(40+Math.floor(Math.random()*160))*DAY,qrSecret:genQrSecret()});
   const members=[
     M("يوسف العلوي","0612345678",24),M("سفيان بنعمر","0661987654",3),M("أمين الرامي","0670456123",1),
-    M("خديجة مرابط","0698765432",18,"شهر — بوكس"),M("حمزة الإدريسي","0611223344",6),
+    M("خديجة مرابط","0698765432",18,"شهر — حديد + ملاكمة"),M("حمزة الإدريسي","0611223344",6),
     M("مريم التازي","0655443322",27,"3 شهور — كلشي"),M("عمر الفاسي","0622334455",-4),
-    M("ياسين الحمداوي","0633445566",12),M("سلمى بناني","0644556677",5,"شهر — بوكس"),
+    M("ياسين الحمداوي","0633445566",12),M("سلمى بناني","0644556677",5,"شهر — حديد + ملاكمة"),
     M("رضا الشرقاوي","0655667788",31),M("نادية العلمي","0666778899",15),M("كريم الوزاني","0677889900",2),
     M("هشام برادة","0688990011",44,"3 شهور — كلشي"),M("فاطمة الزهراء ناجي","0699001122",9),
     M("أنس الصقلي","0600112233",20,"شهر — حديد",true)
@@ -116,22 +116,23 @@ function seed(){
   return {
     members,payments:pays,
     checkins:[{name:"يوسف العلوي",time:t-3*36e5},{name:"خديجة مرابط",time:t-2*36e5},{name:"ياسين الحمداوي",time:t-5e6},{name:"مريم التازي",time:t-18e5}],
-    prices:[{name:"شهر — حديد",amount:200,per:"/ شهر",feats:["الماكينات والأوزان كاملة","الدوش والخزانة","QR الدخول في التلفون"]},
-            {name:"شهر — حديد + بوكس",amount:250,per:"/ شهر",hot:true,feats:["كلشي ديال الحديد","حصص البوكس كاملة","البرنامج وسجل الأوزان","تذكير واتساب قبل التجديد"]},
-            {name:"3 شهور — كلشي",amount:600,per:"/ 3 شهور",feats:["حديد + بوكس بلا حدود","توفير 150 درهم على 3 شهور ديال عرض 250 درهم","أولوية الحجز في الحصص"]}],
-    classes:[{id:"c1",name:"Boxing — مبتدئين",day:"الاثنين والأربعاء",time:"19:00",cap:16,booked:["خديجة مرابط","سلمى بناني","يوسف العلوي","مريم التازي","حمزة الإدريسي","نادية العلمي","كريم الوزاني","رضا الشرقاوي","ياسين الحمداوي"]},
-             {id:"c2",name:"Boxing — متقدمين",day:"الثلاثاء والخميس",time:"20:00",cap:12,booked:["يوسف العلوي","حمزة الإدريسي","رضا الشرقاوي","هشام برادة","أمين الرامي","سفيان بنعمر","عمر الفاسي","كريم الوزاني","ياسين الحمداوي","أنس الصقلي","مريم التازي"]},
-             {id:"c3",name:"Sparring — السبت",day:"السبت",time:"17:00",cap:10,booked:["حمزة الإدريسي","رضا الشرقاوي","هشام برادة"]}],
+    prices:[{name:"شهر — حديد",amount:200,per:"/ شهر",feats:["الماكينات والأوزان","فضاء الكاليستينيكس","QR الدخول في التلفون"]},
+            {name:"شهر — حديد + ملاكمة",amount:250,per:"/ شهر",hot:true,feats:["كلشي ديال الحديد","حصص الملاكمة: الثلاثاء، الخميس والسبت","البرنامج وسجل الأوزان","QR الدخول في التلفون"]},
+            {name:"3 شهور — كلشي",amount:600,per:"/ 3 شهور",feats:["حديد + ملاكمة + كونكيدو","3 شهور باشتراك واحد","البرنامج وسجل الأوزان"]}],
+    classes:[{id:"c1",name:"الملاكمة — الصغار",day:"الثلاثاء والخميس والسبت",time:"19:30",end:"20:30",cap:99,booked:[]},
+             {id:"c2",name:"الملاكمة — الكبار",day:"الثلاثاء والخميس والسبت",time:"20:30",end:"22:00",cap:99,booked:[]},
+             {id:"c3",name:"الكونكيدو — الصغار",day:"الاثنين والأربعاء والجمعة",time:"19:00",end:"20:00",cap:99,booked:[]},
+             {id:"c4",name:"الكونكيدو — الكبار",day:"الاثنين والأربعاء والجمعة",time:"20:00",end:"21:00",cap:99,booked:[]}],
     tips:[{title:"قبل التمرين",body:"سخن 8 دقائق قبل ما تهز الثقيل، المفاصل ديالك غادي تشكرك من بعد."},
           {title:"البروتين",body:"حاول توصل لحوالي 1.6 غرام بروتين لكل كيلو من وزنك، موزعة على النهار."},
-          {title:"البوكس",body:"القدمين قبل اليدين: الحركة الصحيحة كتجي من الرجلين، ماشي غير من الدراع."},
+          {title:"الملاكمة",body:"القدمين قبل اليدين: الحركة الصحيحة كتجي من الرجلين، ماشي غير من الدراع."},
           {title:"النوم",body:"العضلة كتكبر ونتا ناعس. 7 حتى 8 سوايع نوم جزء من البرنامج، ماشي رفاهية."}],
     me:0
   };
 }
 let S;
-try{S=JSON.parse(localStorage.getItem("starfitness_demo_v1"))||seed()}catch(e){S=seed()}
-const save=()=>{try{if(typeof demoMode!=="undefined"&&demoMode)return;localStorage.setItem("starfitness_demo_v1",JSON.stringify(S))}catch(e){}};
+try{S=JSON.parse(localStorage.getItem("starfitness_demo_v2"))||seed()}catch(e){S=seed()}
+const save=()=>{try{if(typeof demoMode!=="undefined"&&demoMode)return;localStorage.setItem("starfitness_demo_v2",JSON.stringify(S))}catch(e){}};
 const me=()=>S.members[S.me]||S.members[0];
 /* Upgrade saved demo data: every member gets their own week + weight log.
    The old single list / Bench-only log of the demo member is carried over. */
@@ -247,7 +248,7 @@ $("modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
 function burst(x,y){
   if(reduced)return;
   for(let i=0;i<26;i++){const p=document.createElement("div");p.className="particle";
-    p.style.background=["#e10600","#fff","#ffb300"][i%3];p.style.left=x+"px";p.style.top=y+"px";document.body.appendChild(p);
+    p.style.background=["#f0c800","#fff","#f0c800"][i%3];p.style.left=x+"px";p.style.top=y+"px";document.body.appendChild(p);
     const a=Math.random()*Math.PI*2,d=70+Math.random()*130;
     p.animate([{transform:"translate(0,0) rotate(0)",opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+90}px) rotate(${Math.random()*540}deg)`,opacity:0}],{duration:850+Math.random()*450,easing:"cubic-bezier(.2,.8,.3,1)"}).onfinish=()=>p.remove()}
 }
@@ -842,13 +843,13 @@ function bookFromHome(id){
   authMsg("سجل الدخول بحسابك، وغادي تتحجز ليك بلاصتك في "+c.name+" ("+nextClassText(c)+").","info");
 }
 /* ================= home ================= */
-$("mq").innerHTML=["STAR FITNESS ★","IRON","BOXING","NO CARD — JUST QR","DISCIPLINE","حديد · بوكس · انضباط"].map(t=>`<span>${t}</span>`).join("");
+$("mq").innerHTML=["STAR FITNESS TWO ★","ELEVATE","BOXING","كونكيدو","CALISTHENICS","NO CARD — JUST QR","عين تاوجدات"].map(t=>`<span>${t}</span>`).join("");
 const SPACES=[
- {img:"assets/images/photo-06.jpg",tag:"الماكينات",h:"صفوف الماكينات",p:"ماكينات لكل عضلة، بلا ما تسنى دورك في وقت الذروة"},
- {img:"assets/images/photo-07.jpg",tag:"الأوزان الحرة",h:"الحديد والأوزان",p:"دمبلز وبارات مرتبين، وبلاصة واسعة للتمرين الحر"},
- {img:"assets/images/photo-08.webp",tag:"Boxing",h:"قاعة البوكس",p:"أكياس، قفازات، ومدرب كيتبعك في كل حصة"},
- {img:"assets/images/photo-09.jpg",tag:"الراحة",h:"الدوش والخزانة",p:"دوش سخون وخزانات، باش ترجع نقي بعد كل حصة"}];
-$("spaces").innerHTML=SPACES.map(s=>`<article class="space" style="background-image:url('${s.img}')"><img src="${s.img}" alt="${s.h}" loading="eager" decoding="async" onerror="this.onerror=null;this.src=\'assets/images/photo-10.jpg\'"><div class="cap"><span class="chip red">${s.tag}</span><h3>${s.h}</h3><p>${s.p}</p></div></article>`).join("");
+ {img:"assets/images/photo-08.jpg",tag:"الماكينات",h:"الماكينات والأوزان",p:"بلاصة الحديد والماكينات للتمرين ديالك"},
+ {img:"assets/images/photo-09.webp",tag:"Boxing",h:"حصص الملاكمة",p:"الصغار والكبار — الثلاثاء، الخميس والسبت، من 19:30 حتى 22:00"},
+ {img:"assets/images/photo-10.jpg",tag:"كونكيدو",h:"حصص الكونكيدو",p:"الصغار والكبار — الاثنين، الأربعاء والجمعة، من 19:00 حتى 21:00"},
+ {img:"assets/images/photo-11.jpg",tag:"Calisthenics",h:"فضاء الكاليستينيكس",p:"Pull-ups و Dips وتمرين كامل للجسم"}];
+$("spaces").innerHTML=SPACES.map(s=>`<article class="space" style="background-image:url('${s.img}')"><img src="${s.img}" alt="${s.h}" loading="eager" decoding="async" onerror="this.onerror=null;this.src=\'assets/images/photo-12.jpg\'"><div class="cap"><span class="chip red">${s.tag}</span><h3>${s.h}</h3><p>${s.p}</p></div></article>`).join("");
 document.querySelectorAll(".space").forEach(card=>{
   card.addEventListener("pointermove",e=>{if(reduced)return;const r=card.getBoundingClientRect();
     card.style.transform=`perspective(900px) rotateY(${((e.clientX-r.left)/r.width-.5)*-7}deg) rotateX(${((e.clientY-r.top)/r.height-.5)*7}deg)`});
@@ -861,26 +862,25 @@ function countUp(el,target,suffix){
   requestAnimationFrame(step);
 }
 function renderHome(){
-  const active=S.members.filter(m=>daysLeft(m)>0&&!m.frozen).length;
   $("heroStats").innerHTML=`
-    <div class="stat"><b class="num" data-count="${active}">0</b><span>عضو نشيط</span></div>
-    <div class="stat"><b class="num" data-count="${weeklySessions()}">0</b><span>حصص بوكس في الأسبوع</span></div>
-    <div class="stat"><b class="num" data-count="${checkinsToday().length}">0</b><span>دخلو اليوم بكود QR</span></div>
-    <div class="stat"><b style="font-size:clamp(20px,2.6vw,26px)">6:00–23:00</b><span>مفتوح كل نهار</span></div>`;
+    <div class="stat"><b>الملاكمة</b><span>الثلاثاء · الخميس · السبت — 19:30–22:00</span></div>
+    <div class="stat"><b>الكونكيدو</b><span>الاثنين · الأربعاء · الجمعة — 19:00–21:00</span></div>
+    <div class="stat"><b>Calisthenics</b><span>Pull-ups · Dips · تمرين كامل للجسم</span></div>
+    <div class="stat"><b>عين تاوجدات</b><span>الموقع في Google Maps من أسفل الصفحة</span></div>`;
   document.querySelectorAll("[data-count]").forEach(el=>countUp(el,+el.dataset.count,""));
   const monthly=(S.prices.find(p=>p.hot)||S.prices[0]||{amount:250}).amount;
   $("priceCards").innerHTML=S.prices.map((p,i)=>{
-    const is3=p.per.includes("3"),saving=is3?monthly*3-p.amount:0,img=["assets/images/photo-11.jpg","assets/images/photo-12.jpg","assets/images/photo-13.jpg"][i%3];
-    return `<div class="price reveal in ${p.hot?"hot":""}">${p.hot?'<span class="badge-hot">الأكثر اختياراً ★</span>':""}
+    const is3=p.per.includes("3"),saving=is3?monthly*3-p.amount:0,img=["assets/images/photo-13.jpg","assets/images/photo-14.jpg","assets/images/photo-15.jpg"][i%3];
+    return `<div class="price reveal in ${p.hot?"hot":""}">${p.hot?'<span class="badge-hot">ثمن تجريبي ★</span>':""}
     <h3 style="margin:0 0 10px">${esc(p.name)}</h3>
     <div class="amt-row"><span class="amt num">${p.amount}</span><b>درهم</b><span style="color:var(--mut)">${esc(p.per.replace("/ شهر","في الشهر").replace("/ 3 شهور","ديال 3 شهور"))}</span></div>
-    ${is3?`<p class="cash-note" style="margin:10px 0 0">يعني ${Math.round(p.amount/3)} درهم في الشهر. بلا هاد العرض: ${monthly} درهم × 3 شهور = ${monthly*3} درهم، فكتوفّر ${saving} درهم.</p>`:""}
-    <ul>${p.feats.map(f=>`<li>${esc(f.startsWith("توفير")?("توفير "+saving+" درهم على 3 شهور ديال عرض "+monthly+" درهم"):f)}</li>`).join("")}</ul>
-    <img class="plan-img" src="${img}" alt="${esc(p.name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/images/photo-14.jpg'"></div>`}).join("");
+    ${is3?`<p class="cash-note" style="margin:10px 0 0">يعني ${Math.round(p.amount/3)} درهم في الشهر بالثمن التجريبي.</p>`:""}
+    <ul>${p.feats.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>
+    <img class="plan-img" src="${img}" alt="${esc(p.name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/images/photo-16.jpg'"></div>`}).join("");
   $("homeClasses").innerHTML=S.classes.map(c=>{
     const left=Math.max(0,c.cap-c.booked.length),mine=hasAccess()&&c.booked.includes(me().name);
-    return `<div class="row-item"><div class="avatar"><span class="glove" aria-hidden="true">B</span></div>
-    <div class="grow"><b>${esc(c.name)}</b><span>${esc(c.day)}<br>${esc(nextClassText(c))}<br>${esc(spotsText(c))}</span></div>
+    return `<div class="row-item"><div class="avatar"><span class="glove" aria-hidden="true">★</span></div>
+    <div class="grow"><b>${esc(c.name)}</b><span>${esc(c.day)}<br>${esc(nextClassText(c))}${c.end?" — حتى "+esc(c.end):""}</span></div>
     ${mine?'<span class="chip green">محجوزة ليك ✓</span>':left?`<button class="btn sm" onclick="bookFromHome('${c.id}')">احجز بلاصتي</button>`:'<span class="chip red">عمرات</span>'}
     </div>`}).join("");
   $("homeTips").innerHTML=S.tips.slice(0,3).map(t=>`<div class="tip"><b>${esc(t.title)}</b> — ${esc(t.body)}</div>`).join("");
@@ -1198,15 +1198,15 @@ function renderMember(){
   else if(idn.enrolled){st.textContent="QR ديال "+idn.n+" — مربوط بهاد الحساب ✓";st.className="chip green"}
   else{st.textContent="خاصك تربط تلفونك بعضويتك باش يبان QR ديالك";st.className="chip amber"}
   $("daysRing").style.strokeDashoffset=rec?327*(1-Math.min(1,Math.max(0,d)/30)):327;
-  $("daysRing").style.stroke=!rec?"#3a3a40":d<=5?"#ffb300":"#e10600";
+  $("daysRing").style.stroke=!rec?"#3a3a40":d<=5?"#f0c800":"#f0c800";
   drawQR();
   renderQrEnroll();
   renderMyProgram();
   renderWeights();
   $("bookClasses").innerHTML=S.classes.map(c=>{
     const booked=c.booked.includes(m.name),full=c.booked.length>=c.cap;
-    return `<div class="row-item"><div class="avatar"><span class="glove" aria-hidden="true">B</span></div>
-      <div class="grow"><b>${esc(c.name)}</b><span>${esc(c.day)}<br>${esc(nextClassText(c))}<br>${esc(spotsText(c))}</span></div>
+    return `<div class="row-item"><div class="avatar"><span class="glove" aria-hidden="true">★</span></div>
+      <div class="grow"><b>${esc(c.name)}</b><span>${esc(c.day)}<br>${esc(nextClassText(c))}${c.end?" — حتى "+esc(c.end):""}</span></div>
       ${booked?`<button class="btn sm green" onclick="bookClass('${c.id}')">محجوزة ✓ — إلغاء</button>`
               :full?'<span class="chip red">عمرات</span>'
               :`<button class="btn sm" onclick="bookClass('${c.id}')">احجز بلاصتي</button>`}</div>`}).join("");
@@ -1227,14 +1227,14 @@ function renderWeights(){
   const X=i=>w.length===1?W/2:P+i*(W-2*P)/(w.length-1),Y=kg=>H-P-(kg-min)/Math.max(1,(max-min))*(H-2*P);
   const pts=w.map((p,i)=>`${X(i)},${Y(p.kg)}`).join(" ");
   $("weightChart").innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;direction:ltr" role="img" aria-label="رسم تطور وزن ${esc(weightEx)}">
-    ${w.length>1?`<polygon points="${P},${H-P} ${pts} ${X(w.length-1)},${H-P}" fill="rgba(225,6,0,.16)"/>
-    <polyline points="${pts}" fill="none" stroke="#ff2a1f" stroke-width="3.5" stroke-linecap="round"/>`:""}
-    ${w.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p.kg)}" r="5" fill="#fff" stroke="#e10600" stroke-width="3"><title>${p.kg} kg — ${fmtD(p.date)}</title></circle>`).join("")}
+    ${w.length>1?`<polygon points="${P},${H-P} ${pts} ${X(w.length-1)},${H-P}" fill="rgba(240,200,0,.16)"/>
+    <polyline points="${pts}" fill="none" stroke="#ffd91a" stroke-width="3.5" stroke-linecap="round"/>`:""}
+    ${w.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p.kg)}" r="5" fill="#fff" stroke="#f0c800" stroke-width="3"><title>${p.kg} kg — ${fmtD(p.date)}</title></circle>`).join("")}
     <text x="${Math.min(W-8,X(w.length-1)+8)}" y="${Math.max(20,Y(last)-14)}" fill="#fff" font-weight="900" font-size="19" text-anchor="end">${last} kg</text></svg>
     <div class="w-stats">
       <div class="w-stat"><b class="num">${first} kg</b><span>أول وزن</span></div>
       <div class="w-stat"><b class="num">${last} kg</b><span>آخر وزن</span></div>
-      <div class="w-stat"><b class="num" style="color:#ffcf5e">${best} kg</b><span>أحسن وزن ★</span></div>
+      <div class="w-stat"><b class="num" style="color:#ffe27a">${best} kg</b><span>أحسن وزن ★</span></div>
     </div>
     <p style="color:var(--mut);margin:4px 0 0">${diff>0?`زدتي <b class="num" style="color:#5eeaa0">+${diff.toFixed(1)} kg</b> ديال القوة في <bdi>${esc(weightEx)}</bdi> من أول تسجيل ★`:diff<0?`نقصتي <b class="num">${diff.toFixed(1)} kg</b> على أول تسجيل — راجع النوم والأكل والبرنامج.`:`نفس الوزن ديال أول تسجيل — زيد شوية في الحصة الجاية.`}</p>`;
   $("weightHistory").innerHTML=`<h4 style="margin:16px 0 10px">تاريخ الأوزان — <bdi>${esc(weightEx)}</bdi></h4>`+
@@ -1332,9 +1332,9 @@ function showDoorResult(m,opts){
   }else{
     box.className="no";
     box.innerHTML=`<div class="avatar" style="background:linear-gradient(140deg,#555,#222)">${initials(m.name)}</div>
-      <div class="big" style="color:#ff8a83">${m.frozen?"الاشتراك مجمد":"سالي الاشتراك ✕"}</div>
+      <div class="big" style="color:#ffd91a">${m.frozen?"الاشتراك مجمد":"سالي الاشتراك ✕"}</div>
       <p style="margin:0;color:#f3d2d0">${esc(m.name)} · سالا في <span class="num">${fmtD(m.expiry)}</span></p>
-      <p style="color:#ffb3ae;font-weight:800">${m.id?"الاشتراك سالي — تقدر تجدد ليه في الحين ملي يخلص كاش.":"الاشتراك سالي — توجه للاستقبال باش تجدد وتخلص كاش."}</p>
+      <p style="color:#ffe27a;font-weight:800">${m.id?"الاشتراك سالي — تقدر تجدد ليه في الحين ملي يخلص كاش.":"الاشتراك سالي — توجه للاستقبال باش تجدد وتخلص كاش."}</p>
       ${m.id?`<button class="btn" onclick="confirmCashRenew('${m.id}',true)">تخلص كاش — جدد ليه ودخلو</button>`:""}`;
     vibrate([90,70,90,70,220]);beep(false);
   }
@@ -1344,7 +1344,7 @@ function showDoorError(title,msg){
   const box=$("doorResult");
   box.className="no";
   box.innerHTML=`<div class="avatar" style="background:linear-gradient(140deg,#555,#222)">✕</div>
-    <div class="big" style="color:#ff8a83">${esc(title)}</div>
+    <div class="big" style="color:#ffd91a">${esc(title)}</div>
     <p style="margin:0;color:#f3d2d0">${esc(msg)}</p>`;
   vibrate([90,70,90,70,220]);beep(false);
 }
@@ -1542,7 +1542,7 @@ function confirmCashRenew(id,scanAfter){if(!ownerOnly())return;
   const m=S.members.find(x=>x.id===id);if(!m)return;
   const amount=m.plan.includes("3 شهور")?600:250;
   openModal(`<h3>تأكيد الخلاص كاش</h3>
-    <p style="color:var(--mut);line-height:1.95">واش <b style="color:#fff">${esc(m.name)}</b> خلّص ليك <b style="color:#ffcf5e">${amount} درهم كاش</b> في الصالة؟ غير ملي تأكد الخلاص غادي يتزاد ليه شهر ويتسجل في الخلاص.</p>
+    <p style="color:var(--mut);line-height:1.95">واش <b style="color:#fff">${esc(m.name)}</b> خلّص ليك <b style="color:#ffe27a">${amount} درهم كاش</b> في الصالة؟ غير ملي تأكد الخلاص غادي يتزاد ليه شهر ويتسجل في الخلاص.</p>
     <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap">
       <button class="btn" style="flex:1" onclick="doCashRenew('${id}',${scanAfter?"true":"false"})">آه، تخلص كاش — زيد شهر</button>
       <button class="btn ghost" style="flex:1" onclick="closeModal()">لا، ما تخلصش بعد</button>
@@ -1581,7 +1581,7 @@ function renderOwner(){if(!ownerOnly())return;
   const monthRev=S.payments.filter(p=>now()-p.date<30*DAY).reduce((a,p)=>a+p.amount,0);
   $("kpis").innerHTML=`
     <div class="kpi"><b class="num">${active}</b><span>عضو نشيط</span></div>
-    <div class="kpi"><b class="num" style="color:#ffcf5e">${expiring.length}</b><span>قربو يساليو (7 أيام)</span></div>
+    <div class="kpi"><b class="num" style="color:#ffe27a">${expiring.length}</b><span>قربو يساليو (7 أيام)</span></div>
     <div class="kpi"><b class="num">${monthRev.toLocaleString("fr-FR")} <small style="font-size:15px">درهم</small></b><span>مداخيل آخر 30 نهار</span></div>
     <div class="kpi"><b class="num">${checkinsToday().length}</b><span>دخلو اليوم بكود QR</span></div>`;
   $("ownerTabs").innerHTML=OTABS.map(t=>`<button class="${ownerTab===t[0]?"on":""}" onclick="ownerTab='${t[0]}';renderOwner();vibrate(10)">${t[1]}</button>`).join("");
@@ -1599,8 +1599,8 @@ function renderOwner(){if(!ownerOnly())return;
     B.innerHTML=`<div class="grid g2" style="align-items:start">
       <div class="panel"><h3>دخلو اليوم (${checkinsToday().length})</h3><p class="hint">من سكان QR في الباب.</p>
         ${checkinsToday().map(c=>`<div class="row-item"><div class="avatar">${initials(c.name)}</div><div class="grow"><b>${esc(c.name)}</b><span><span class="num">${fmtT(c.time)}</span></span></div><span class="chip green">✓</span></div>`).join("")||'<p style="color:var(--mut)">حتى واحد بعد.</p>'}</div>
-      <div class="panel"><h3>حجوزات البوكس (${booked.length})</h3><p class="hint">شكون حاجز في كل حصة.</p>
-        ${S.classes.map(c=>`<div class="row-item"><div class="avatar"><span class="glove" aria-hidden="true">B</span></div><div class="grow"><b>${esc(c.name)}</b><span>${esc(c.day)} · <span class="num">${c.time}</span></span></div><span class="chip ${c.booked.length>=c.cap?"red":"green"}"><span class="num">${c.booked.length}/${c.cap}</span></span></div>`).join("")}</div></div>`;
+      <div class="panel"><h3>حجوزات الحصص (${booked.length})</h3><p class="hint">شكون حاجز في كل حصة.</p>
+        ${S.classes.map(c=>`<div class="row-item"><div class="avatar"><span class="glove" aria-hidden="true">★</span></div><div class="grow"><b>${esc(c.name)}</b><span>${esc(c.day)} · <span class="num">${c.time}</span></span></div><span class="chip ${c.booked.length>=c.cap?"red":"green"}"><span class="num">${c.booked.length}/${c.cap}</span></span></div>`).join("")}</div></div>`;
   }
   else if(ownerTab==="members"){
     B.innerHTML=`<div class="panel"><h3>الأعضاء (${S.members.length})</h3>
@@ -1633,7 +1633,7 @@ function renderOwner(){if(!ownerOnly())return;
         <div class="field"><label>النصيحة</label><textarea id="tipBody" rows="3" placeholder="اشرب الماء قبل وبعد التمرين…"></textarea></div>
         <button class="btn sm" onclick="addTip()">نشر النصيحة</button>
         <div style="margin-top:16px">${S.tips.map((t,i)=>`<div class="tip"><b>${esc(t.title)}</b> — ${esc(t.body)} <button class="del" style="float:left" onclick="deleteTip(${i})">✕</button></div>`).join("")}</div></div>
-      <div class="panel"><h3>حصص البوكس</h3><p class="hint">زيد حصة جديدة ولا حذف وحدة — الحجز كيتبدل عند الأعضاء.</p>
+      <div class="panel"><h3>الحصص</h3><p class="hint">زيد حصة جديدة ولا حذف وحدة — الحجز كيتبدل عند الأعضاء.</p>
         ${S.classes.map((c,i)=>`<div class="row-item"><div class="grow"><b>${esc(c.name)}</b><span>${esc(c.day)} · <span class="num">${c.time}</span> · سعة <span class="num">${c.cap}</span></span></div>
           <button class="mini-btn danger" onclick="deleteClass(${i})">حذف</button></div>`).join("")}
         <form id="classForm" style="display:grid;gap:8px;margin-top:12px">
